@@ -1,0 +1,480 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Start a Campaign" description="Launch your crowdfunding campaign on Lucky Crowd in minutes.">
+  <div class="page-hero">
+    <div class="container">
+      <h1>Start Your Campaign</h1>
+      <p>Tell us about your project — we'll help you bring it to life.</p>
+    </div>
+  </div>
+
+  <div class="start-page">
+    <div class="container start-layout">
+      <!-- Form -->
+      <div class="form-section">
+        <div class="form-card">
+          <h2>Campaign Details</h2>
+          <p class="form-note">This is a preview — create a free account to launch your campaign.</p>
+
+          <form class="campaign-form" id="campaignForm">
+            <div class="form-group">
+              <label for="title">Campaign Title <span class="req">*</span></label>
+              <input type="text" id="title" name="title" placeholder="Give your campaign a compelling name..." maxlength="80" required />
+              <div class="char-count" id="titleCount">0 / 80</div>
+            </div>
+
+            <div class="form-group">
+              <label for="category">Category <span class="req">*</span></label>
+              <select id="category" name="category" required>
+                <option value="">Select a category...</option>
+                <option>Technology</option>
+                <option>Environment</option>
+                <option>Community</option>
+                <option>Education</option>
+                <option>Arts & Games</option>
+                <option>Health & Medical</option>
+                <option>Fashion</option>
+                <option>Food & Drink</option>
+                <option>Other</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="goal">Funding Goal (USD) <span class="req">*</span></label>
+                <div class="input-prefix-wrap">
+                  <span class="input-prefix">$</span>
+                  <input type="number" id="goal" name="goal" placeholder="10,000" min="500" max="10000000" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="duration">Campaign Duration <span class="req">*</span></label>
+                <select id="duration" name="duration" required>
+                  <option value="">Select duration...</option>
+                  <option value="15">15 days</option>
+                  <option value="30" selected>30 days (Recommended)</option>
+                  <option value="45">45 days</option>
+                  <option value="60">60 days</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="description">Short Description <span class="req">*</span></label>
+              <textarea id="description" name="description" rows="3" placeholder="Describe your campaign in 1-2 sentences. This appears in search results and campaign cards." maxlength="200" required></textarea>
+              <div class="char-count" id="descCount">0 / 200</div>
+            </div>
+
+            <div class="form-group">
+              <label for="story">Your Story <span class="req">*</span></label>
+              <textarea id="story" name="story" rows="8" placeholder="Tell backers why this matters, how you'll use the funds, what they'll receive, and why you're the right person to make it happen..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="creator">Your Name or Organization <span class="req">*</span></label>
+              <input type="text" id="creator" name="creator" placeholder="Jane Doe / Acme Studio" required />
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address <span class="req">*</span></label>
+              <input type="email" id="email" name="email" placeholder="you@example.com" required />
+              <div class="field-hint">We'll use this to send your campaign draft and account setup link.</div>
+            </div>
+
+            <div class="form-checkbox">
+              <input type="checkbox" id="agree" name="agree" required />
+              <label for="agree">I agree to Lucky Crowd's <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>, and confirm this campaign complies with our community guidelines.</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg submit-btn">
+              Submit Campaign Draft →
+            </button>
+          </form>
+
+          <div class="success-msg" id="successMsg" style="display:none;">
+            <div class="success-icon">🎉</div>
+            <h3>Your draft has been submitted!</h3>
+            <p>Check your inbox — we'll send you a link to complete your account setup and finalize your campaign. Our team reviews all campaigns within 24 hours.</p>
+            <a href="/campaigns" class="btn btn-outline">Browse Other Campaigns</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar info -->
+      <div class="start-sidebar">
+        <div class="info-card">
+          <h3>Why Lucky Crowd?</h3>
+          <ul class="why-list">
+            <li>
+              <span class="why-icon">💸</span>
+              <div>
+                <strong>5% platform fee</strong>
+                <p>Only charged on successfully funded campaigns. No upfront cost.</p>
+              </div>
+            </li>
+            <li>
+              <span class="why-icon">🌍</span>
+              <div>
+                <strong>Global reach</strong>
+                <p>Access backers in 50+ countries. Receive funds in 25+ currencies.</p>
+              </div>
+            </li>
+            <li>
+              <span class="why-icon">📊</span>
+              <div>
+                <strong>Creator dashboard</strong>
+                <p>Real-time analytics, backer management, and update tools in one place.</p>
+              </div>
+            </li>
+            <li>
+              <span class="why-icon">🤝</span>
+              <div>
+                <strong>Dedicated support</strong>
+                <p>A campaign specialist reviews your page and gives feedback before launch.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="info-card tips-card">
+          <h3>Tips for Success</h3>
+          <div class="tip">
+            <strong>🎯 Set a realistic goal</strong>
+            <p>The minimum you need to deliver. You can always raise more.</p>
+          </div>
+          <div class="tip">
+            <strong>📹 Add a video</strong>
+            <p>Campaigns with a video raise 105% more than those without.</p>
+          </div>
+          <div class="tip">
+            <strong>🎁 Create compelling tiers</strong>
+            <p>Offer early-bird pricing and exclusive perks for your biggest supporters.</p>
+          </div>
+          <div class="tip">
+            <strong>📣 Build your audience first</strong>
+            <p>Campaigns that hit 30% in the first 48 hours have a 90% success rate.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const form = document.getElementById('campaignForm') as HTMLFormElement;
+  const successMsg = document.getElementById('successMsg') as HTMLElement;
+
+  // Character counters
+  const titleInput = document.getElementById('title') as HTMLInputElement;
+  const titleCount = document.getElementById('titleCount') as HTMLElement;
+  titleInput?.addEventListener('input', () => {
+    titleCount.textContent = `${titleInput.value.length} / 80`;
+  });
+
+  const descInput = document.getElementById('description') as HTMLTextAreaElement;
+  const descCount = document.getElementById('descCount') as HTMLElement;
+  descInput?.addEventListener('input', () => {
+    descCount.textContent = `${descInput.value.length} / 200`;
+  });
+
+  // Form submit
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.style.display = 'none';
+    successMsg.style.display = 'block';
+    successMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+</script>
+
+<style>
+  .page-hero {
+    background: linear-gradient(135deg, var(--green-700), var(--emerald-600));
+    color: white;
+    padding: 4rem 0;
+    text-align: center;
+  }
+
+  .page-hero h1 {
+    font-size: 2.5rem;
+    font-weight: 900;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-hero p {
+    font-size: 1.0625rem;
+    opacity: 0.9;
+  }
+
+  .start-page {
+    padding: 3rem 0 5rem;
+  }
+
+  .start-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  /* Form */
+  .form-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+  }
+
+  .form-card h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+  }
+
+  .form-note {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .campaign-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--gray-800);
+  }
+
+  .req {
+    color: #ef4444;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="number"],
+  select,
+  textarea {
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.9375rem;
+    font-family: inherit;
+    color: var(--gray-800);
+    background: white;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #16a34a1a;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .char-count {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  .field-hint {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .input-prefix-wrap {
+    position: relative;
+  }
+
+  .input-prefix {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-500);
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .input-prefix-wrap input {
+    padding-left: 1.75rem;
+  }
+
+  .form-checkbox {
+    display: flex;
+    gap: 0.625rem;
+    align-items: flex-start;
+  }
+
+  .form-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+  }
+
+  .form-checkbox label {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--gray-600);
+    line-height: 1.5;
+  }
+
+  .form-checkbox label a {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  /* Success */
+  .success-msg {
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .success-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+
+  .success-msg h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+  }
+
+  .success-msg p {
+    color: var(--gray-600);
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Sidebar */
+  .start-sidebar {
+    position: sticky;
+    top: 84px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .info-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .info-card h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .why-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  .why-list li {
+    display: flex;
+    gap: 0.875rem;
+    align-items: flex-start;
+  }
+
+  .why-icon {
+    font-size: 1.375rem;
+    flex-shrink: 0;
+  }
+
+  .why-list strong {
+    display: block;
+    font-size: 0.9375rem;
+    color: var(--gray-900);
+    margin-bottom: 0.2rem;
+  }
+
+  .why-list p {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .tips-card {
+    background: var(--green-50);
+    border-color: var(--green-200);
+  }
+
+  .tip {
+    margin-bottom: 1rem;
+  }
+
+  .tip:last-child {
+    margin-bottom: 0;
+  }
+
+  .tip strong {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--gray-900);
+    margin-bottom: 0.2rem;
+  }
+
+  .tip p {
+    font-size: 0.8125rem;
+    color: var(--gray-600);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 900px) {
+    .start-layout {
+      grid-template-columns: 1fr;
+    }
+    .start-sidebar {
+      position: static;
+    }
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
