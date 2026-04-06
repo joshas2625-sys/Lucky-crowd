@@ -1,38 +1,40 @@
 ---
-title: Welcome to Lucky Crowd
-description: The platform for community-driven lucky draws and crowd events.
-template: splash
+title: Welcome to Starlight
+description: Get started building your docs site with Starlight.
+template: splash # Remove or comment out this line to display the site sidebar on this page.
 hero:
-  tagline: Run fair, transparent lucky draws for your community.
+  tagline: Congrats on setting up a new Starlight project!
   image:
     file: ../../assets/houston.webp
   actions:
-    - text: Get Started
+    - text: Example Guide
       link: /guides/example/
       icon: right-arrow
-    - text: API Reference
-      link: /reference/example/
+    - text: Read the Starlight docs
+      link: https://starlight.astro.build
       icon: external
       variant: minimal
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
-## What is Lucky Crowd?
-
-Lucky Crowd is a platform for running community lucky draws, raffles, and crowd events. It's designed to be fair, transparent, and easy to use.
+## Next steps
 
 <CardGrid stagger>
-	<Card title="Create a Draw" icon="add-document">
-		Set up a new lucky draw in minutes. Define prizes, entry rules, and draw date.
+	<Card title="Update content" icon="pencil">
+		Edit `src/content/docs/index.mdx` to see this page change.
 	</Card>
-	<Card title="Invite Participants" icon="pencil">
-		Share your draw link and let the crowd join. No account required for participants.
+	<Card title="Change page layout" icon="document">
+		Delete `template: splash` in `src/content/docs/index.mdx` to display a
+		sidebar on this page.
 	</Card>
-	<Card title="Fair Results" icon="random">
-		Our verifiable random selection ensures every participant has an equal chance.
+	<Card title="Add new content" icon="add-document">
+		Add Markdown or MDX files to `src/content/docs` to create new pages.
 	</Card>
-	<Card title="Instant Notifications" icon="email">
-		Winners are notified automatically. Results are publicly verifiable.
+	<Card title="Configure your site" icon="setting">
+		Edit your `sidebar` and other config in `astro.config.mjs`.
+	</Card>
+	<Card title="Read the docs" icon="open-book">
+		Learn more in [the Starlight Docs](https://starlight.astro.build/).
 	</Card>
 </CardGrid>
