@@ -1,0 +1,110 @@
+---
+import type { Campaign } from '../data/campaigns';
+import { formatCurrency, getProgressPercent } from '../data/campaigns';
+
+interface Props {
+  campaign: Campaign;
+}
+
+const { campaign } = Astro.props;
+const percent = getProgressPercent(campaign.raised, campaign.goal);
+---
+
+<a href={`/campaigns/${campaign.id}`} class="campaign-card">
+  <div class="campaign-card__image" style={`background: ${campaign.color}20;`}>
+    <span style="font-size: 3.5rem;">{campaign.emoji}</span>
+  </div>
+  <div class="campaign-card__body">
+    <div class="card-header">
+      <span class="badge badge-green">{campaign.category}</span>
+      {campaign.daysLeft <= 7 && <span class="badge urgent">⏰ {campaign.daysLeft}d left</span>}
+    </div>
+    <h3 class="campaign-card__title">{campaign.title}</h3>
+    <p class="campaign-card__description">{campaign.description}</p>
+
+    <div class="progress-section">
+      <div class="progress-bar">
+        <div class="progress-fill" style={`width: ${percent}%`}></div>
+      </div>
+      <div class="progress-meta">
+        <span class="raised">{formatCurrency(campaign.raised)} raised</span>
+        <span class="percent">{percent}%</span>
+      </div>
+    </div>
+
+    <div class="campaign-card__stats">
+      <div class="stat-item">
+        <div class="stat-value">{formatCurrency(campaign.goal)}</div>
+        <div class="stat-label">Goal</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{campaign.backers.toLocaleString()}</div>
+        <div class="stat-label">Backers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" class:list={[campaign.daysLeft <= 7 ? 'urgent-text' : '']}>{campaign.daysLeft}</div>
+        <div class="stat-label">Days Left</div>
+      </div>
+    </div>
+
+    <div class="card-creator">
+      <span class="creator-avatar">{campaign.creatorAvatar}</span>
+      <span class="creator-name">by {campaign.creator}</span>
+    </div>
+  </div>
+</a>
+
+<style>
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .badge.urgent {
+    background: #fef3c7;
+    color: #b45309;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 9999px;
+    font-weight: 700;
+  }
+  .progress-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8125rem;
+  }
+  .raised {
+    font-weight: 700;
+    color: var(--green-700);
+  }
+  .percent {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .urgent-text {
+    color: #b45309;
+  }
+  .card-creator {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-top: auto;
+  }
+  .creator-avatar {
+    font-size: 1rem;
+  }
+  .creator-name {
+    font-weight: 500;
+  }
+</style>

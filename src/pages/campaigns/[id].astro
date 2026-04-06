@@ -1,0 +1,813 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CampaignCard from '../../components/CampaignCard.astro';
+import { campaigns, getCampaignById, formatCurrency, getProgressPercent } from '../../data/campaigns';
+
+export function getStaticPaths() {
+  return campaigns.map(c => ({ params: { id: c.id } }));
+}
+
+const { id } = Astro.params;
+const campaign = getCampaignById(id!);
+if (!campaign) return Astro.redirect('/campaigns');
+
+const percent = getProgressPercent(campaign.raised, campaign.goal);
+const related = campaigns.filter(c => c.id !== campaign.id && c.category === campaign.category).slice(0, 3);
+
+// Parse longDescription into paragraphs (split on blank lines)
+const paragraphs = campaign.longDescription.split('\n\n');
+---
+
+<Layout title={campaign.title} description={campaign.description}>
+  <div class="breadcrumb-bar">
+    <div class="container">
+      <a href="/">Home</a>
+      <span class="sep">›</span>
+      <a href="/campaigns">Campaigns</a>
+      <span class="sep">›</span>
+      <a href={`/campaigns?category=${encodeURIComponent(campaign.category)}`}>{campaign.category}</a>
+      <span class="sep">›</span>
+      <span>{campaign.title}</span>
+    </div>
+  </div>
+
+  <div class="campaign-page">
+    <div class="container">
+      <div class="campaign-layout">
+        <!-- Left: Main content -->
+        <div class="campaign-main">
+          <!-- Campaign image / header -->
+          <div class="campaign-hero-img" style={`background: ${campaign.color}18;`}>
+            <span>{campaign.emoji}</span>
+          </div>
+
+          <!-- Title & badges -->
+          <div class="campaign-title-area">
+            <div class="title-badges">
+              <a href={`/campaigns?category=${encodeURIComponent(campaign.category)}`} class="badge badge-green">{campaign.category}</a>
+              {campaign.daysLeft <= 7 && <span class="badge urgent-badge">⏰ Only {campaign.daysLeft} days left!</span>}
+            </div>
+            <h1 class="campaign-title">{campaign.title}</h1>
+            <p class="campaign-lead">{campaign.description}</p>
+            <div class="campaign-creator">
+              <span class="creator-avi">{campaign.creatorAvatar}</span>
+              <div>
+                <div class="creator-by">Campaign by</div>
+                <div class="creator-name">{campaign.creator}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="tabs" id="tabs">
+            <button class="tab active" data-tab="story">Story</button>
+            <button class="tab" data-tab="updates">Updates ({campaign.updates})</button>
+            <button class="tab" data-tab="backers">Backers</button>
+            <button class="tab" data-tab="faq">FAQ</button>
+          </div>
+
+          <!-- Story tab -->
+          <div class="tab-content active" id="tab-story">
+            <div class="story-content">
+              {paragraphs.map(p => {
+                if (p.startsWith('**') && p.endsWith('**')) {
+                  return <h3>{p.slice(2, -2)}</h3>;
+                } else if (p.includes('**')) {
+                  // Handle inline bold within paragraphs
+                  return <p set:html={p.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')} />;
+                } else if (p.startsWith('- ')) {
+                  const items = p.split('\n').filter(l => l.startsWith('- '));
+                  return <ul>{items.map(item => <li>{item.slice(2)}</li>)}</ul>;
+                } else {
+                  return <p>{p}</p>;
+                }
+              })}
+            </div>
+
+            <!-- Tags -->
+            <div class="tags">
+              {campaign.tags.map(tag => (
+                <span class="tag">#{tag}</span>
+              ))}
+            </div>
+          </div>
+
+          <!-- Updates tab -->
+          <div class="tab-content" id="tab-updates">
+            <div class="updates-empty">
+              <div class="updates-icon">📬</div>
+              <h3>{campaign.updates} update{campaign.updates !== 1 ? 's' : ''} posted</h3>
+              <p>Back this campaign to receive all updates directly in your inbox.</p>
+              <p class="updates-preview">Most recent update: <strong>3 days ago</strong> — "We've hit 75% of our goal! Thank you all..."</p>
+            </div>
+          </div>
+
+          <!-- Backers tab -->
+          <div class="tab-content" id="tab-backers">
+            <div class="backers-section">
+              <div class="backers-summary">
+                <div class="backers-big">{campaign.backers.toLocaleString()}</div>
+                <div class="backers-label">backers have supported this campaign</div>
+              </div>
+              <div class="backer-avatars">
+                {Array.from({ length: Math.min(12, campaign.backers) }, (_, i) => (
+                  <div class="backer-dot" style={`background: hsl(${i * 30}, 60%, 55%);`}></div>
+                ))}
+                {campaign.backers > 12 && <div class="backer-more">+{(campaign.backers - 12).toLocaleString()}</div>}
+              </div>
+              <p class="backers-note">Join {campaign.backers.toLocaleString()} other supporters backing this campaign.</p>
+            </div>
+          </div>
+
+          <!-- FAQ tab -->
+          <div class="tab-content" id="tab-faq">
+            <div class="faq-list">
+              <div class="faq-item">
+                <h4>When will I receive my reward?</h4>
+                <p>Rewards are delivered after the campaign successfully closes and the creator fulfills their timeline. Most rewards ship within 3–6 months of the campaign end date.</p>
+              </div>
+              <div class="faq-item">
+                <h4>What if the campaign doesn't reach its goal?</h4>
+                <p>Lucky Crowd uses an all-or-nothing model. If the campaign doesn't reach its funding goal, you will be fully refunded — no charges at all.</p>
+              </div>
+              <div class="faq-item">
+                <h4>Can I change or cancel my pledge?</h4>
+                <p>Yes. You can change your pledge tier or cancel at any time before the campaign ends. After the campaign closes, pledges are final.</p>
+              </div>
+              <div class="faq-item">
+                <h4>How do I contact the creator?</h4>
+                <p>Use the "Ask a Question" button on this page to send a message directly to {campaign.creator}. They typically respond within 48 hours.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Sticky sidebar -->
+        <div class="campaign-sidebar">
+          <div class="sidebar-card">
+            <!-- Progress -->
+            <div class="sidebar-raised">
+              <span class="raised-amount">{formatCurrency(campaign.raised)}</span>
+              <span class="raised-of">raised of {formatCurrency(campaign.goal)} goal</span>
+            </div>
+            <div class="progress-bar sidebar-progress">
+              <div class="progress-fill" style={`width: ${percent}%`}></div>
+            </div>
+            <div class="sidebar-stats">
+              <div class="sidebar-stat">
+                <div class="s-value">{percent}%</div>
+                <div class="s-label">Funded</div>
+              </div>
+              <div class="sidebar-stat">
+                <div class="s-value">{campaign.backers.toLocaleString()}</div>
+                <div class="s-label">Backers</div>
+              </div>
+              <div class="sidebar-stat">
+                <div class:list={['s-value', campaign.daysLeft <= 7 ? 'urgent' : '']}>{campaign.daysLeft}</div>
+                <div class="s-label">Days Left</div>
+              </div>
+            </div>
+
+            <!-- Pledge tiers -->
+            <h3 class="tiers-title">Choose a Pledge</h3>
+            <div class="tiers">
+              {campaign.tiers.map((tier, i) => (
+                <div class:list={['tier', { 'tier-popular': i === 1 }]}>
+                  {i === 1 && <div class="popular-badge">Most Popular</div>}
+                  <div class="tier-header">
+                    <span class="tier-name">{tier.name}</span>
+                    <span class="tier-amount">{formatCurrency(tier.amount)}</span>
+                  </div>
+                  <p class="tier-desc">{tier.description}</p>
+                  <ul class="tier-perks">
+                    {tier.perks.map(perk => (
+                      <li>
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        {perk}
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="tier-footer">
+                    <span class="tier-backers">{tier.backers} backers</span>
+                    <button class="btn btn-primary btn-sm">Pledge {formatCurrency(tier.amount)}</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button class="btn btn-outline back-other-btn">Back with a Custom Amount</button>
+            <p class="no-charge-note">💳 You won't be charged until the campaign succeeds.</p>
+          </div>
+
+          <!-- Share -->
+          <div class="share-card">
+            <h4>Share this campaign</h4>
+            <div class="share-btns">
+              <button class="share-btn share-twitter">𝕏 Twitter</button>
+              <button class="share-btn share-facebook">f Facebook</button>
+              <button class="share-btn share-copy" id="copyBtn">🔗 Copy Link</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related campaigns -->
+  {related.length > 0 && (
+    <section class="related-section">
+      <div class="container">
+        <h2 class="related-title">More in {campaign.category}</h2>
+        <div class="campaigns-grid">
+          {related.map(c => <CampaignCard campaign={c} />)}
+        </div>
+      </div>
+    </section>
+  )}
+</Layout>
+
+<script>
+  // Tabs
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.tab');
+  const contents = document.querySelectorAll<HTMLElement>('.tab-content');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      contents.forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      const target = document.getElementById(`tab-${tab.dataset.tab}`);
+      target?.classList.add('active');
+    });
+  });
+
+  // Copy link
+  document.getElementById('copyBtn')?.addEventListener('click', () => {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      const btn = document.getElementById('copyBtn') as HTMLButtonElement;
+      if (btn) {
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = '🔗 Copy Link'; }, 2000);
+      }
+    });
+  });
+</script>
+
+<style>
+  /* Breadcrumb */
+  .breadcrumb-bar {
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--border);
+    padding: 0.625rem 0;
+  }
+
+  .breadcrumb-bar .container {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .breadcrumb-bar a {
+    color: var(--primary);
+    font-weight: 500;
+  }
+
+  .breadcrumb-bar a:hover { text-decoration: underline; }
+  .sep { color: var(--gray-400); }
+
+  /* Page layout */
+  .campaign-page {
+    padding: 2.5rem 0 4rem;
+  }
+
+  .campaign-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  /* Hero image */
+  .campaign-hero-img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: var(--radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    margin-bottom: 1.75rem;
+    border: 1px solid var(--border);
+  }
+
+  /* Title area */
+  .campaign-title-area {
+    margin-bottom: 1.75rem;
+  }
+
+  .title-badges {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+    flex-wrap: wrap;
+  }
+
+  .urgent-badge {
+    background: #fef3c7;
+    color: #b45309;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+  }
+
+  .campaign-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 900;
+    color: var(--gray-900);
+    line-height: 1.2;
+    margin-bottom: 0.875rem;
+  }
+
+  .campaign-lead {
+    font-size: 1.0625rem;
+    color: var(--gray-600);
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+  }
+
+  .campaign-creator {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: var(--gray-50);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: fit-content;
+  }
+
+  .creator-avi {
+    font-size: 1.75rem;
+  }
+
+  .creator-by {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .creator-name {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+    gap: 0;
+  }
+
+  .tab {
+    background: none;
+    border: none;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--gray-500);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .tab:hover { color: var(--gray-800); }
+
+  .tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 700;
+  }
+
+  /* Tab content */
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  /* Story */
+  .story-content {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--gray-700);
+  }
+
+  .story-content p {
+    margin-bottom: 1.25rem;
+  }
+
+  .story-content h3 {
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    margin: 1.75rem 0 0.75rem;
+  }
+
+  .story-content ul {
+    margin: 0 0 1.25rem 1.25rem;
+  }
+
+  .story-content li {
+    margin-bottom: 0.375rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--gray-100);
+    color: var(--gray-600);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  /* Updates */
+  .updates-empty {
+    text-align: center;
+    padding: 3rem 0;
+  }
+
+  .updates-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .updates-empty h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .updates-empty p {
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .updates-preview {
+    background: var(--gray-50);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.875rem 1.25rem;
+    font-size: 0.875rem;
+    color: var(--gray-700);
+    max-width: 450px;
+    margin: 1.25rem auto 0;
+    text-align: left;
+  }
+
+  /* Backers */
+  .backers-section {
+    padding: 2rem 0;
+  }
+
+  .backers-big {
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--primary);
+    line-height: 1;
+    margin-bottom: 0.375rem;
+  }
+
+  .backers-label {
+    font-size: 1rem;
+    color: var(--gray-600);
+    margin-bottom: 1.5rem;
+  }
+
+  .backer-avatars {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .backer-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .backer-more {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--gray-600);
+    margin-left: 0.25rem;
+  }
+
+  .backers-note {
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+  }
+
+  /* FAQ */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .faq-item {
+    padding: 1.375rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .faq-item:last-child {
+    border-bottom: none;
+  }
+
+  .faq-item h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+  }
+
+  .faq-item p {
+    font-size: 0.9375rem;
+    color: var(--gray-600);
+    line-height: 1.65;
+  }
+
+  /* Sidebar */
+  .campaign-sidebar {
+    position: sticky;
+    top: 84px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .sidebar-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .sidebar-raised {
+    margin-bottom: 0.75rem;
+  }
+
+  .raised-amount {
+    display: block;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--green-700);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .raised-of {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .sidebar-progress {
+    margin-bottom: 1.25rem;
+  }
+
+  .sidebar-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-stat {
+    text-align: center;
+  }
+
+  .s-value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--gray-900);
+  }
+
+  .s-value.urgent {
+    color: #b45309;
+  }
+
+  .s-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* Tiers */
+  .tiers-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 1rem;
+  }
+
+  .tiers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-bottom: 1rem;
+  }
+
+  .tier {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    position: relative;
+    transition: border-color 0.15s;
+  }
+
+  .tier:hover {
+    border-color: var(--primary);
+  }
+
+  .tier-popular {
+    border-color: var(--primary);
+    background: var(--green-50);
+  }
+
+  .popular-badge {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--primary);
+    color: white;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 0.2rem 0.625rem;
+    border-radius: 9999px;
+    white-space: nowrap;
+  }
+
+  .tier-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.25rem;
+  }
+
+  .tier-name {
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--gray-900);
+  }
+
+  .tier-amount {
+    font-weight: 800;
+    font-size: 1.0625rem;
+    color: var(--primary);
+  }
+
+  .tier-desc {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-bottom: 0.625rem;
+  }
+
+  .tier-perks {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .tier-perks li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    color: var(--gray-700);
+  }
+
+  .tier-perks li svg {
+    flex-shrink: 0;
+    color: var(--green-600);
+    margin-top: 1px;
+  }
+
+  .tier-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .tier-backers {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .back-other-btn {
+    width: 100%;
+    margin-bottom: 0.75rem;
+  }
+
+  .no-charge-note {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  /* Share card */
+  .share-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.25rem;
+  }
+
+  .share-card h4 {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    margin-bottom: 0.875rem;
+  }
+
+  .share-btns {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .share-btn {
+    flex: 1;
+    min-width: 90px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--gray-700);
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .share-btn:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+  }
+
+  /* Related */
+  .related-section {
+    background: var(--gray-50);
+    border-top: 1px solid var(--border);
+    padding: 3rem 0;
+  }
+
+  .related-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .campaign-layout {
+      grid-template-columns: 1fr;
+    }
+    .campaign-sidebar {
+      position: static;
+    }
+    .sidebar-card {
+      order: -1;
+    }
+  }
+</style>

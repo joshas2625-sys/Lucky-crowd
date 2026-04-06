@@ -1,0 +1,588 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CampaignCard from '../components/CampaignCard.astro';
+import { getFeaturedCampaigns, campaigns } from '../data/campaigns';
+
+const featured = getFeaturedCampaigns();
+const totalRaised = campaigns.reduce((sum, c) => sum + c.raised, 0);
+const totalBackers = campaigns.reduce((sum, c) => sum + c.backers, 0);
+const totalFunded = campaigns.filter(c => c.raised >= c.goal).length;
+---
+
+<Layout title="Fund Ideas That Matter">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <div class="hero-badge">🍀 Community Funding, Reimagined</div>
+        <h1 class="hero-title">
+          Back the Ideas That <span class="highlight">Change the World</span>
+        </h1>
+        <p class="hero-subtitle">
+          Lucky Crowd connects passionate creators with backers who believe in their vision.
+          From breakthrough technology to community gardens — your support turns ideas into reality.
+        </p>
+        <div class="hero-cta">
+          <a href="/campaigns" class="btn btn-primary btn-lg">Browse Campaigns</a>
+          <a href="/start" class="btn btn-outline btn-lg">Start a Campaign</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-value">${(totalRaised / 1000000).toFixed(1)}M+</span>
+            <span class="hero-stat-label">Raised</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">{totalBackers.toLocaleString()}+</span>
+            <span class="hero-stat-label">Backers</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">{campaigns.length}</span>
+            <span class="hero-stat-label">Active Campaigns</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-cards-stack">
+          {featured.slice(0, 3).map((c, i) => (
+            <div class="mini-card" style={`transform: rotate(${(i - 1) * 4}deg); z-index: ${3 - i};`}>
+              <div class="mini-card-img" style={`background: ${c.color}25;`}>{c.emoji}</div>
+              <div class="mini-card-info">
+                <div class="mini-title">{c.title.substring(0, 30)}...</div>
+                <div class="mini-progress">
+                  <div class="mini-bar">
+                    <div class="mini-fill" style={`width: ${Math.round(c.raised/c.goal*100)}%; background: ${c.color};`}></div>
+                  </div>
+                  <span class="mini-pct">{Math.round(c.raised/c.goal*100)}%</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category pills -->
+  <section class="categories-bar">
+    <div class="container">
+      <div class="category-pills">
+        {['Technology', 'Environment', 'Community', 'Education', 'Arts & Games', 'Health & Medical', 'Fashion', 'Food & Drink'].map(cat => (
+          <a href={`/campaigns?category=${encodeURIComponent(cat)}`} class="category-pill">{cat}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Campaigns -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Featured Campaigns</h2>
+          <p class="section-subtitle">Handpicked campaigns making a real difference</p>
+        </div>
+        <a href="/campaigns" class="btn btn-outline">View All Campaigns →</a>
+      </div>
+      <div class="campaigns-grid">
+        {featured.map(campaign => <CampaignCard campaign={campaign} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works">
+    <div class="container">
+      <div class="section-header centered">
+        <h2 class="section-title">How Lucky Crowd Works</h2>
+        <p class="section-subtitle">From idea to fully funded in three simple steps</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-icon">💡</div>
+          <div class="step-num">01</div>
+          <h3>Create Your Campaign</h3>
+          <p>Set your goal, tell your story, and choose your reward tiers. It takes less than 30 minutes to go live.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-icon">📣</div>
+          <div class="step-num">02</div>
+          <h3>Spread the Word</h3>
+          <p>Share your campaign with your network and let the Lucky Crowd community discover your idea organically.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-icon">🚀</div>
+          <div class="step-num">03</div>
+          <h3>Get Funded & Deliver</h3>
+          <p>Reach your goal and receive your funds. Fulfill your rewards and keep backers updated on your progress.</p>
+        </div>
+      </div>
+      <div class="how-cta">
+        <a href="/start" class="btn btn-primary btn-lg">Start Your Campaign</a>
+        <a href="/how-it-works" class="how-link">Learn more about how it works →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Campaigns -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Trending Now</h2>
+          <p class="section-subtitle">Campaigns with momentum — don't miss out</p>
+        </div>
+        <a href="/campaigns" class="btn btn-outline">See All →</a>
+      </div>
+      <div class="campaigns-grid">
+        {campaigns.filter(c => !c.featured).slice(0, 3).map(campaign => <CampaignCard campaign={campaign} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust banner -->
+  <section class="trust-banner">
+    <div class="container trust-inner">
+      <div class="trust-item">
+        <span class="trust-icon">🔒</span>
+        <div>
+          <strong>Secure Payments</strong>
+          <p>256-bit SSL encryption and PCI-compliant payment processing on every transaction.</p>
+        </div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon">💯</span>
+        <div>
+          <strong>Backer Protection</strong>
+          <p>Full refund if a campaign fails to reach its goal. Your money is always safe.</p>
+        </div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon">🌍</span>
+        <div>
+          <strong>Global Community</strong>
+          <p>Back campaigns from anywhere in the world. We support 50+ currencies and 30+ countries.</p>
+        </div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon">📞</span>
+        <div>
+          <strong>24/7 Support</strong>
+          <p>Real humans available around the clock for backers and creators alike.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA section -->
+  <section class="final-cta">
+    <div class="container">
+      <h2>Ready to make something happen?</h2>
+      <p>Join thousands of creators who've brought their ideas to life with Lucky Crowd.</p>
+      <div class="final-cta-btns">
+        <a href="/start" class="btn btn-primary btn-lg">Start a Campaign</a>
+        <a href="/campaigns" class="btn btn-white btn-lg">Browse Ideas</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, var(--green-50) 0%, #fff 60%);
+    padding: 5rem 0 4rem;
+    overflow: hidden;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: var(--green-100);
+    color: var(--green-700);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.375rem 0.875rem;
+    border-radius: 9999px;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--gray-900);
+    margin-bottom: 1.25rem;
+  }
+
+  .highlight {
+    color: var(--primary);
+  }
+
+  .hero-subtitle {
+    font-size: 1.125rem;
+    color: var(--gray-600);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    max-width: 500px;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-stat {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-stat-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--gray-900);
+  }
+
+  .hero-stat-label {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .stat-divider {
+    width: 1px;
+    height: 2.5rem;
+    background: var(--gray-300);
+  }
+
+  /* Hero visual */
+  .hero-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .hero-cards-stack {
+    position: relative;
+    width: 320px;
+    height: 280px;
+  }
+
+  .mini-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 260px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    transform-origin: center center;
+  }
+
+  .mini-card:nth-child(1) { transform: translate(-50%, -50%) rotate(-4deg); }
+  .mini-card:nth-child(2) { transform: translate(-50%, -50%) rotate(0deg); top: 45%; }
+  .mini-card:nth-child(3) { transform: translate(-50%, -50%) rotate(4deg); }
+
+  .mini-card-img {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+  }
+
+  .mini-card-info {
+    padding: 0.75rem;
+  }
+
+  .mini-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+  }
+
+  .mini-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .mini-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--gray-200);
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+
+  .mini-fill {
+    height: 100%;
+    border-radius: 9999px;
+  }
+
+  .mini-pct {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gray-600);
+    min-width: 2.5rem;
+    text-align: right;
+  }
+
+  /* Category pills */
+  .categories-bar {
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 0;
+    background: white;
+  }
+
+  .category-pills {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+
+  .category-pills::-webkit-scrollbar { display: none; }
+
+  .category-pill {
+    flex-shrink: 0;
+    padding: 0.375rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--gray-700);
+    background: white;
+    transition: all 0.15s;
+  }
+
+  .category-pill:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--green-50);
+  }
+
+  /* Sections */
+  .section {
+    padding: 4rem 0;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 2rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .section-header.centered {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .section-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    margin-bottom: 0.25rem;
+  }
+
+  .section-subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+  }
+
+  /* How it works */
+  .how-it-works {
+    background: var(--gray-50);
+    padding: 5rem 0;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 3rem;
+  }
+
+  .step {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    position: relative;
+  }
+
+  .step-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .step-num {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  .step h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .step p {
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .step-arrow {
+    font-size: 1.5rem;
+    color: var(--gray-300);
+    text-align: center;
+  }
+
+  .how-cta {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    justify-content: center;
+  }
+
+  .how-link {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    transition: opacity 0.15s;
+  }
+
+  .how-link:hover { opacity: 0.75; }
+
+  /* Trust banner */
+  .trust-banner {
+    background: var(--green-800);
+    color: white;
+    padding: 3rem 0;
+  }
+
+  .trust-inner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+
+  .trust-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .trust-icon {
+    font-size: 1.75rem;
+    flex-shrink: 0;
+  }
+
+  .trust-item strong {
+    display: block;
+    font-size: 0.9375rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .trust-item p {
+    font-size: 0.8125rem;
+    color: #bbf7d0;
+    line-height: 1.5;
+  }
+
+  /* Final CTA */
+  .final-cta {
+    background: linear-gradient(135deg, var(--green-600), var(--emerald-600));
+    padding: 5rem 0;
+    text-align: center;
+    color: white;
+  }
+
+  .final-cta h2 {
+    font-size: 2.25rem;
+    font-weight: 900;
+    margin-bottom: 0.75rem;
+  }
+
+  .final-cta p {
+    font-size: 1.125rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+  }
+
+  .final-cta-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-white {
+    background: white;
+    color: var(--green-700);
+    border-color: white;
+  }
+
+  .btn-white:hover {
+    background: var(--green-50);
+    border-color: var(--green-50);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+    }
+    .hero-visual {
+      display: none;
+    }
+    .steps-grid {
+      grid-template-columns: 1fr;
+    }
+    .step-arrow {
+      transform: rotate(90deg);
+    }
+    .trust-inner {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .trust-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
